@@ -30,6 +30,45 @@ func (s *catalogServer) CheckServiceExists(ctx context.Context, req *catalogpb.C
 	}
 	return &catalogpb.CheckServiceResponse{Exists: exists}, nil
 }
+func (s *catalogServer) ListServices(
+	ctx context.Context,
+	req *catalogpb.ListServicesRequest,
+) (*catalogpb.ListServicesResponse, error) {
+
+	rows, err := s.pool.Query(
+		ctx,
+		"SELECT id, name, status FROM services ORDER BY id",
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	services := make([]*catalogpb.Service, 0)
+
+	for rows.Next() {
+		var service catalogpb.Service
+
+		err := rows.Scan(
+			&service.ServiceId,
+			&service.ServiceName,
+			&service.ServiceStatus,
+		)
+		if err != nil {
+			return nil, err
+		}
+
+		services = append(services, &service)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return &catalogpb.ListServicesResponse{
+		Services: services,
+	}, nil
+}
 
 func (s *catalogServer) GetServiceByID(
 	ctx context.Context,
@@ -55,12 +94,15 @@ func (s *catalogServer) GetServiceByID(
 	}, nil
 }
 
-type service struct {
-	ID   int64  `json:"id"`
-	Name string `json:"name"`
+type serviceResponse struct {
+	ID     int64  `json:"id"`
+	Name   string `json:"name"`
+	Status string `json:"status"`
 }
+
 type serviceRequest struct {
-	Name string `json:"name"`
+	Name   string `json:"name"`
+	Status string `json:"status"`
 }
 
 func main() {
@@ -80,9 +122,9 @@ func main() {
 		}
 		defer rows.Close()
 
-		list := []service{}
+		list := []serviceResponse{}
 		for rows.Next() {
-			var s service
+			var s serviceResponse
 			if err := rows.Scan(&s.ID, &s.Name); err != nil {
 				return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 					"error": "database error",
@@ -114,12 +156,19 @@ func main() {
 			})
 		}
 
-		var s service
+		status := strings.TrimSpace(body.Status)
+		if status == "" {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+				"error": "staus is required avaliable,unavailable",
+			})
+		}
+
+		var s serviceResponse
 		err := pool.QueryRow(
 			c.Context(),
-			"INSERT INTO services (name) VALUES ($1) RETURNING id, name",
-			name,
-		).Scan(&s.ID, &s.Name)
+			"INSERT INTO services (name,status) VALUES ($1,$2) RETURNING id, name,status",
+			name, status,
+		).Scan(&s.ID, &s.Name, &s.Status)
 
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{

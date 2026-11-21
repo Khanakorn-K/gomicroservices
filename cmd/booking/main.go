@@ -43,10 +43,6 @@ func main() {
 	}
 	app := fiber.New()
 	app.Use(cors.New())
-	// ฝึกทำ
-	app.Get("bookings/service:id", func(c fiber.Ctx) error {
-		catalogClient.GetServiceByID()
-	})
 
 	app.Get("/bookings", func(c fiber.Ctx) error {
 		rows, err := pool.Query(c.Context(),
@@ -150,12 +146,36 @@ func main() {
 		}
 		//publish only  after rows is saved
 		err = ch.PublishWithContext(context.Background(), "", "booking.created", false, false, amqp.Publishing{
-			ContentType:  "aaplication/json",
+			ContentType:  "aplication/json",
 			DeliveryMode: amqp.Persistent,
 			Body:         paylaod,
 		})
 
 		return c.Status(fiber.StatusCreated).JSON(b)
+	})
+	type checkServiceFromBookingRequest struct {
+		ServiceID int64 `json:"service_id"`
+	}
+	app.Post("/checkservicefrombooking", func(c fiber.Ctx) error {
+
+		ctx, cancel := context.WithTimeout(
+			c.Context(),
+			2*time.Second,
+		)
+		defer cancel()
+
+		resp, err := catalogClient.ListServices(
+			ctx,
+			&catalogpb.ListServicesRequest{},
+		)
+
+		if err != nil {
+			return c.Status(fiber.StatusServiceUnavailable).JSON(fiber.Map{
+				"error": "catalog service unavailable",
+			})
+		}
+
+		return c.Status(fiber.StatusOK).JSON(resp)
 	})
 	log.Fatal(app.Listen(":8081"))
 }
