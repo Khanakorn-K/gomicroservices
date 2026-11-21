@@ -19,9 +19,10 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	CatalogService_CheckServiceExists_FullMethodName = "/catalog.CatalogService/CheckServiceExists"
-	CatalogService_ListServices_FullMethodName       = "/catalog.CatalogService/ListServices"
-	CatalogService_GetServiceByID_FullMethodName     = "/catalog.CatalogService/GetServiceByID"
+	CatalogService_CheckServiceExists_FullMethodName   = "/catalog.CatalogService/CheckServiceExists"
+	CatalogService_ListServices_FullMethodName         = "/catalog.CatalogService/ListServices"
+	CatalogService_GetServiceByID_FullMethodName       = "/catalog.CatalogService/GetServiceByID"
+	CatalogService_GetAvaliableServices_FullMethodName = "/catalog.CatalogService/GetAvaliableServices"
 )
 
 // CatalogServiceClient is the client API for CatalogService service.
@@ -31,6 +32,7 @@ type CatalogServiceClient interface {
 	CheckServiceExists(ctx context.Context, in *CheckServiceRequest, opts ...grpc.CallOption) (*CheckServiceResponse, error)
 	ListServices(ctx context.Context, in *ListServicesRequest, opts ...grpc.CallOption) (*ListServicesResponse, error)
 	GetServiceByID(ctx context.Context, in *GetServiceRequest, opts ...grpc.CallOption) (*GetServiceResponse, error)
+	GetAvaliableServices(ctx context.Context, in *ListAvaliableServicesRequest, opts ...grpc.CallOption) (*ListAvaliableServicesResponse, error)
 }
 
 type catalogServiceClient struct {
@@ -71,6 +73,16 @@ func (c *catalogServiceClient) GetServiceByID(ctx context.Context, in *GetServic
 	return out, nil
 }
 
+func (c *catalogServiceClient) GetAvaliableServices(ctx context.Context, in *ListAvaliableServicesRequest, opts ...grpc.CallOption) (*ListAvaliableServicesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListAvaliableServicesResponse)
+	err := c.cc.Invoke(ctx, CatalogService_GetAvaliableServices_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CatalogServiceServer is the server API for CatalogService service.
 // All implementations must embed UnimplementedCatalogServiceServer
 // for forward compatibility.
@@ -78,6 +90,7 @@ type CatalogServiceServer interface {
 	CheckServiceExists(context.Context, *CheckServiceRequest) (*CheckServiceResponse, error)
 	ListServices(context.Context, *ListServicesRequest) (*ListServicesResponse, error)
 	GetServiceByID(context.Context, *GetServiceRequest) (*GetServiceResponse, error)
+	GetAvaliableServices(context.Context, *ListAvaliableServicesRequest) (*ListAvaliableServicesResponse, error)
 	mustEmbedUnimplementedCatalogServiceServer()
 }
 
@@ -96,6 +109,9 @@ func (UnimplementedCatalogServiceServer) ListServices(context.Context, *ListServ
 }
 func (UnimplementedCatalogServiceServer) GetServiceByID(context.Context, *GetServiceRequest) (*GetServiceResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetServiceByID not implemented")
+}
+func (UnimplementedCatalogServiceServer) GetAvaliableServices(context.Context, *ListAvaliableServicesRequest) (*ListAvaliableServicesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAvaliableServices not implemented")
 }
 func (UnimplementedCatalogServiceServer) mustEmbedUnimplementedCatalogServiceServer() {}
 func (UnimplementedCatalogServiceServer) testEmbeddedByValue()                        {}
@@ -172,6 +188,24 @@ func _CatalogService_GetServiceByID_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CatalogService_GetAvaliableServices_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAvaliableServicesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CatalogServiceServer).GetAvaliableServices(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CatalogService_GetAvaliableServices_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CatalogServiceServer).GetAvaliableServices(ctx, req.(*ListAvaliableServicesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CatalogService_ServiceDesc is the grpc.ServiceDesc for CatalogService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -190,6 +224,10 @@ var CatalogService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetServiceByID",
 			Handler:    _CatalogService_GetServiceByID_Handler,
+		},
+		{
+			MethodName: "GetAvaliableServices",
+			Handler:    _CatalogService_GetAvaliableServices_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

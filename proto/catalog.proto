@@ -13,7 +13,17 @@ service CatalogService {
 
   rpc GetServiceByID(GetServiceRequest)
   returns (GetServiceResponse);
+
+  rpc GetAvaliableServices(ListAvaliableServicesRequest)
+  returns(ListAvaliableServicesResponse);
 }
+
+message ListAvaliableServicesResponse {
+  repeated Service services = 1;
+
+}
+
+message ListAvaliableServicesRequest {}
 
 // Request ว่าง เพราะไม่ต้องส่ง service_id
 message ListServicesRequest {}

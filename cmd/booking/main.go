@@ -177,6 +177,28 @@ func main() {
 
 		return c.Status(fiber.StatusOK).JSON(resp)
 	})
+	app.Get("/servicesavaliable", func(c fiber.Ctx) error {
+		ctx, cancel := context.WithTimeout(c.Context(), 2*time.Second)
+		defer cancel()
+
+		resp, err := catalogClient.GetAvaliableServices(ctx, &catalogpb.ListAvaliableServicesRequest{})
+		if err != nil {
+			return c.Status(fiber.StatusServiceUnavailable).JSON(fiber.Map{
+				"error": err.Error(),
+			})
+		}
+
+		result := make([]fiber.Map, 0, len(resp.GetServices()))
+		for _, srv := range resp.GetServices() {
+			result = append(result, fiber.Map{
+				"id":     srv.GetServiceId(),
+				"name":   srv.GetServiceName(),
+				"status": srv.GetServiceStatus(),
+			})
+		}
+
+		return c.Status(fiber.StatusOK).JSON(result)
+	})
 	log.Fatal(app.Listen(":8081"))
 }
 

@@ -21,6 +21,86 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type ListAvaliableServicesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Services      []*Service             `protobuf:"bytes,1,rep,name=services,proto3" json:"services,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAvaliableServicesResponse) Reset() {
+	*x = ListAvaliableServicesResponse{}
+	mi := &file_proto_catalog_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAvaliableServicesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAvaliableServicesResponse) ProtoMessage() {}
+
+func (x *ListAvaliableServicesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_catalog_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAvaliableServicesResponse.ProtoReflect.Descriptor instead.
+func (*ListAvaliableServicesResponse) Descriptor() ([]byte, []int) {
+	return file_proto_catalog_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *ListAvaliableServicesResponse) GetServices() []*Service {
+	if x != nil {
+		return x.Services
+	}
+	return nil
+}
+
+type ListAvaliableServicesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAvaliableServicesRequest) Reset() {
+	*x = ListAvaliableServicesRequest{}
+	mi := &file_proto_catalog_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAvaliableServicesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAvaliableServicesRequest) ProtoMessage() {}
+
+func (x *ListAvaliableServicesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_catalog_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAvaliableServicesRequest.ProtoReflect.Descriptor instead.
+func (*ListAvaliableServicesRequest) Descriptor() ([]byte, []int) {
+	return file_proto_catalog_proto_rawDescGZIP(), []int{1}
+}
+
 // Request ว่าง เพราะไม่ต้องส่ง service_id
 type ListServicesRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -30,7 +110,7 @@ type ListServicesRequest struct {
 
 func (x *ListServicesRequest) Reset() {
 	*x = ListServicesRequest{}
-	mi := &file_proto_catalog_proto_msgTypes[0]
+	mi := &file_proto_catalog_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -42,7 +122,7 @@ func (x *ListServicesRequest) String() string {
 func (*ListServicesRequest) ProtoMessage() {}
 
 func (x *ListServicesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_catalog_proto_msgTypes[0]
+	mi := &file_proto_catalog_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -55,7 +135,7 @@ func (x *ListServicesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListServicesRequest.ProtoReflect.Descriptor instead.
 func (*ListServicesRequest) Descriptor() ([]byte, []int) {
-	return file_proto_catalog_proto_rawDescGZIP(), []int{0}
+	return file_proto_catalog_proto_rawDescGZIP(), []int{2}
 }
 
 // ข้อมูลบริการหนึ่งรายการ
@@ -70,7 +150,7 @@ type Service struct {
 
 func (x *Service) Reset() {
 	*x = Service{}
-	mi := &file_proto_catalog_proto_msgTypes[1]
+	mi := &file_proto_catalog_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -82,7 +162,7 @@ func (x *Service) String() string {
 func (*Service) ProtoMessage() {}
 
 func (x *Service) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_catalog_proto_msgTypes[1]
+	mi := &file_proto_catalog_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -95,7 +175,7 @@ func (x *Service) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Service.ProtoReflect.Descriptor instead.
 func (*Service) Descriptor() ([]byte, []int) {
-	return file_proto_catalog_proto_rawDescGZIP(), []int{1}
+	return file_proto_catalog_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *Service) GetServiceId() int64 {
@@ -129,7 +209,7 @@ type ListServicesResponse struct {
 
 func (x *ListServicesResponse) Reset() {
 	*x = ListServicesResponse{}
-	mi := &file_proto_catalog_proto_msgTypes[2]
+	mi := &file_proto_catalog_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -141,7 +221,7 @@ func (x *ListServicesResponse) String() string {
 func (*ListServicesResponse) ProtoMessage() {}
 
 func (x *ListServicesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_catalog_proto_msgTypes[2]
+	mi := &file_proto_catalog_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -154,7 +234,7 @@ func (x *ListServicesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListServicesResponse.ProtoReflect.Descriptor instead.
 func (*ListServicesResponse) Descriptor() ([]byte, []int) {
-	return file_proto_catalog_proto_rawDescGZIP(), []int{2}
+	return file_proto_catalog_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListServicesResponse) GetServices() []*Service {
@@ -173,7 +253,7 @@ type CheckServiceRequest struct {
 
 func (x *CheckServiceRequest) Reset() {
 	*x = CheckServiceRequest{}
-	mi := &file_proto_catalog_proto_msgTypes[3]
+	mi := &file_proto_catalog_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -185,7 +265,7 @@ func (x *CheckServiceRequest) String() string {
 func (*CheckServiceRequest) ProtoMessage() {}
 
 func (x *CheckServiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_catalog_proto_msgTypes[3]
+	mi := &file_proto_catalog_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -198,7 +278,7 @@ func (x *CheckServiceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckServiceRequest.ProtoReflect.Descriptor instead.
 func (*CheckServiceRequest) Descriptor() ([]byte, []int) {
-	return file_proto_catalog_proto_rawDescGZIP(), []int{3}
+	return file_proto_catalog_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *CheckServiceRequest) GetServiceId() int64 {
@@ -217,7 +297,7 @@ type CheckServiceResponse struct {
 
 func (x *CheckServiceResponse) Reset() {
 	*x = CheckServiceResponse{}
-	mi := &file_proto_catalog_proto_msgTypes[4]
+	mi := &file_proto_catalog_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -229,7 +309,7 @@ func (x *CheckServiceResponse) String() string {
 func (*CheckServiceResponse) ProtoMessage() {}
 
 func (x *CheckServiceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_catalog_proto_msgTypes[4]
+	mi := &file_proto_catalog_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -242,7 +322,7 @@ func (x *CheckServiceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckServiceResponse.ProtoReflect.Descriptor instead.
 func (*CheckServiceResponse) Descriptor() ([]byte, []int) {
-	return file_proto_catalog_proto_rawDescGZIP(), []int{4}
+	return file_proto_catalog_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CheckServiceResponse) GetExists() bool {
@@ -261,7 +341,7 @@ type GetServiceRequest struct {
 
 func (x *GetServiceRequest) Reset() {
 	*x = GetServiceRequest{}
-	mi := &file_proto_catalog_proto_msgTypes[5]
+	mi := &file_proto_catalog_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -273,7 +353,7 @@ func (x *GetServiceRequest) String() string {
 func (*GetServiceRequest) ProtoMessage() {}
 
 func (x *GetServiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_catalog_proto_msgTypes[5]
+	mi := &file_proto_catalog_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -286,7 +366,7 @@ func (x *GetServiceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetServiceRequest.ProtoReflect.Descriptor instead.
 func (*GetServiceRequest) Descriptor() ([]byte, []int) {
-	return file_proto_catalog_proto_rawDescGZIP(), []int{5}
+	return file_proto_catalog_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetServiceRequest) GetServiceId() int64 {
@@ -306,7 +386,7 @@ type GetServiceResponse struct {
 
 func (x *GetServiceResponse) Reset() {
 	*x = GetServiceResponse{}
-	mi := &file_proto_catalog_proto_msgTypes[6]
+	mi := &file_proto_catalog_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -318,7 +398,7 @@ func (x *GetServiceResponse) String() string {
 func (*GetServiceResponse) ProtoMessage() {}
 
 func (x *GetServiceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_catalog_proto_msgTypes[6]
+	mi := &file_proto_catalog_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -331,7 +411,7 @@ func (x *GetServiceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetServiceResponse.ProtoReflect.Descriptor instead.
 func (*GetServiceResponse) Descriptor() ([]byte, []int) {
-	return file_proto_catalog_proto_rawDescGZIP(), []int{6}
+	return file_proto_catalog_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetServiceResponse) GetId() int64 {
@@ -352,7 +432,10 @@ var File_proto_catalog_proto protoreflect.FileDescriptor
 
 const file_proto_catalog_proto_rawDesc = "" +
 	"\n" +
-	"\x13proto/catalog.proto\x12\acatalog\"\x15\n" +
+	"\x13proto/catalog.proto\x12\acatalog\"M\n" +
+	"\x1dListAvaliableServicesResponse\x12,\n" +
+	"\bservices\x18\x01 \x03(\v2\x10.catalog.ServiceR\bservices\"\x1e\n" +
+	"\x1cListAvaliableServicesRequest\"\x15\n" +
 	"\x13ListServicesRequest\"r\n" +
 	"\aService\x12\x1d\n" +
 	"\n" +
@@ -371,11 +454,12 @@ const file_proto_catalog_proto_rawDesc = "" +
 	"service_id\x18\x01 \x01(\x03R\tserviceId\"8\n" +
 	"\x12GetServiceResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name2\xfb\x01\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name2\xe2\x02\n" +
 	"\x0eCatalogService\x12Q\n" +
 	"\x12CheckServiceExists\x12\x1c.catalog.CheckServiceRequest\x1a\x1d.catalog.CheckServiceResponse\x12K\n" +
 	"\fListServices\x12\x1c.catalog.ListServicesRequest\x1a\x1d.catalog.ListServicesResponse\x12I\n" +
-	"\x0eGetServiceByID\x12\x1a.catalog.GetServiceRequest\x1a\x1b.catalog.GetServiceResponseB Z\x1egomicroservice/proto;catalogpbb\x06proto3"
+	"\x0eGetServiceByID\x12\x1a.catalog.GetServiceRequest\x1a\x1b.catalog.GetServiceResponse\x12e\n" +
+	"\x14GetAvaliableServices\x12%.catalog.ListAvaliableServicesRequest\x1a&.catalog.ListAvaliableServicesResponseB Z\x1egomicroservice/proto;catalogpbb\x06proto3"
 
 var (
 	file_proto_catalog_proto_rawDescOnce sync.Once
@@ -389,29 +473,34 @@ func file_proto_catalog_proto_rawDescGZIP() []byte {
 	return file_proto_catalog_proto_rawDescData
 }
 
-var file_proto_catalog_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_proto_catalog_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_proto_catalog_proto_goTypes = []any{
-	(*ListServicesRequest)(nil),  // 0: catalog.ListServicesRequest
-	(*Service)(nil),              // 1: catalog.Service
-	(*ListServicesResponse)(nil), // 2: catalog.ListServicesResponse
-	(*CheckServiceRequest)(nil),  // 3: catalog.CheckServiceRequest
-	(*CheckServiceResponse)(nil), // 4: catalog.CheckServiceResponse
-	(*GetServiceRequest)(nil),    // 5: catalog.GetServiceRequest
-	(*GetServiceResponse)(nil),   // 6: catalog.GetServiceResponse
+	(*ListAvaliableServicesResponse)(nil), // 0: catalog.ListAvaliableServicesResponse
+	(*ListAvaliableServicesRequest)(nil),  // 1: catalog.ListAvaliableServicesRequest
+	(*ListServicesRequest)(nil),           // 2: catalog.ListServicesRequest
+	(*Service)(nil),                       // 3: catalog.Service
+	(*ListServicesResponse)(nil),          // 4: catalog.ListServicesResponse
+	(*CheckServiceRequest)(nil),           // 5: catalog.CheckServiceRequest
+	(*CheckServiceResponse)(nil),          // 6: catalog.CheckServiceResponse
+	(*GetServiceRequest)(nil),             // 7: catalog.GetServiceRequest
+	(*GetServiceResponse)(nil),            // 8: catalog.GetServiceResponse
 }
 var file_proto_catalog_proto_depIdxs = []int32{
-	1, // 0: catalog.ListServicesResponse.services:type_name -> catalog.Service
-	3, // 1: catalog.CatalogService.CheckServiceExists:input_type -> catalog.CheckServiceRequest
-	0, // 2: catalog.CatalogService.ListServices:input_type -> catalog.ListServicesRequest
-	5, // 3: catalog.CatalogService.GetServiceByID:input_type -> catalog.GetServiceRequest
-	4, // 4: catalog.CatalogService.CheckServiceExists:output_type -> catalog.CheckServiceResponse
-	2, // 5: catalog.CatalogService.ListServices:output_type -> catalog.ListServicesResponse
-	6, // 6: catalog.CatalogService.GetServiceByID:output_type -> catalog.GetServiceResponse
-	4, // [4:7] is the sub-list for method output_type
-	1, // [1:4] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	3, // 0: catalog.ListAvaliableServicesResponse.services:type_name -> catalog.Service
+	3, // 1: catalog.ListServicesResponse.services:type_name -> catalog.Service
+	5, // 2: catalog.CatalogService.CheckServiceExists:input_type -> catalog.CheckServiceRequest
+	2, // 3: catalog.CatalogService.ListServices:input_type -> catalog.ListServicesRequest
+	7, // 4: catalog.CatalogService.GetServiceByID:input_type -> catalog.GetServiceRequest
+	1, // 5: catalog.CatalogService.GetAvaliableServices:input_type -> catalog.ListAvaliableServicesRequest
+	6, // 6: catalog.CatalogService.CheckServiceExists:output_type -> catalog.CheckServiceResponse
+	4, // 7: catalog.CatalogService.ListServices:output_type -> catalog.ListServicesResponse
+	8, // 8: catalog.CatalogService.GetServiceByID:output_type -> catalog.GetServiceResponse
+	0, // 9: catalog.CatalogService.GetAvaliableServices:output_type -> catalog.ListAvaliableServicesResponse
+	6, // [6:10] is the sub-list for method output_type
+	2, // [2:6] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_proto_catalog_proto_init() }
@@ -425,7 +514,7 @@ func file_proto_catalog_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_catalog_proto_rawDesc), len(file_proto_catalog_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

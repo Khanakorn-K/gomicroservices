@@ -93,6 +93,30 @@ func (s *catalogServer) GetServiceByID(
 		Name: name,
 	}, nil
 }
+func (s *catalogServer) GetAvaliableServices(ctx context.Context, req *catalogpb.ListAvaliableServicesRequest) (*catalogpb.ListAvaliableServicesResponse, error) {
+	rows, err := s.pool.Query(ctx, "SELECT id, name, status FROM services WHERE status = 'available'")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var services []*catalogpb.Service
+	for rows.Next() {
+		var item catalogpb.Service
+		if err := rows.Scan(&item.ServiceId, &item.ServiceName, &item.ServiceStatus); err != nil {
+			return nil, err
+		}
+		services = append(services, &item)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return &catalogpb.ListAvaliableServicesResponse{
+		Services: services,
+	}, nil
+}
 
 type serviceResponse struct {
 	ID     int64  `json:"id"`
@@ -109,7 +133,15 @@ func main() {
 	initializer.LoadEnv()
 	pool := initializer.ConnectDB()
 	defer pool.Close()
-
+	lis, err := net.Listen("tcp", ":50051")
+	if err != nil {
+		log.Fatal(err)
+	}
+	grpcServer := grpc.NewServer()
+	catalogpb.RegisterCatalogServiceServer(grpcServer, &catalogServer{pool: pool})
+	go func() {
+		log.Fatal(grpcServer.Serve(lis))
+	}()
 	app := fiber.New()
 	app.Use(cors.New())
 
@@ -178,15 +210,5 @@ func main() {
 
 		return c.Status(fiber.StatusCreated).JSON(s)
 	})
-
-	lis, err := net.Listen("tcp", ":50051")
-	if err != nil {
-		log.Fatal(err)
-	}
-	grpcServer := grpc.NewServer()
-	catalogpb.RegisterCatalogServiceServer(grpcServer, &catalogServer{pool: pool})
-	go func() {
-		log.Fatal(grpcServer.Serve(lis))
-	}()
 	log.Fatal(app.Listen(":8080"))
 }
