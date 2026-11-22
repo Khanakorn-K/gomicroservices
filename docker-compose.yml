@@ -1,15 +1,13 @@
 services:
-  postgres:
-    image: postgres:17-alpine
+  mongo:
+    image: mongo:8
     environment:
-      POSTGRES_USER: homefix
-      POSTGRES_PASSWORD: homefix
-      POSTGRES_DB: homefix
+      MONGO_INITDB_ROOT_USERNAME: homefix
+      MONGO_INITDB_ROOT_PASSWORD: homefix
     ports:
-      - "5432:5432"
+      - "27017:27017"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - mongo_data:/data/db
 
   rabbitmq:
     image: rabbitmq:4-management
@@ -21,4 +19,4 @@ services:
       - "15672:15672"
 
 volumes:
-  postgres_data:
+  mongo_data:

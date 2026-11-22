@@ -2,126 +2,111 @@ package main
 
 import (
 	"context"
-	"gomicroservice/cmd/initializer"
+	"errors"
 	"log"
 	"net"
 	"strings"
 
+	entities "gomicroservice/Entities"
+	"gomicroservice/cmd/initializer"
 	catalogpb "gomicroservice/proto"
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/cors"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type catalogServer struct {
 	catalogpb.UnimplementedCatalogServiceServer
-	pool *pgxpool.Pool
+	col *mongo.Collection
+}
+
+func toProto(m entities.Service) *catalogpb.Service {
+	return &catalogpb.Service{
+		ServiceId:     m.ID.Hex(),
+		ServiceName:   m.Name,
+		ServiceStatus: m.Status,
+	}
 }
 
 func (s *catalogServer) CheckServiceExists(ctx context.Context, req *catalogpb.CheckServiceRequest) (*catalogpb.CheckServiceResponse, error) {
-	var exists bool
-	err := s.pool.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM services WHERE  id = $1)",
-		req.GetServiceId(),
-	).Scan(&exists)
+	oid, err := bson.ObjectIDFromHex(req.GetServiceId())
 	if err != nil {
-		return nil, err
+		return &catalogpb.CheckServiceResponse{Exists: false}, nil
 	}
-	return &catalogpb.CheckServiceResponse{Exists: exists}, nil
-}
-func (s *catalogServer) ListServices(
-	ctx context.Context,
-	req *catalogpb.ListServicesRequest,
-) (*catalogpb.ListServicesResponse, error) {
 
-	rows, err := s.pool.Query(
-		ctx,
-		"SELECT id, name, status FROM services ORDER BY id",
-	)
+	count, err := s.col.CountDocuments(ctx, bson.M{"_id": oid})
 	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	services := make([]*catalogpb.Service, 0)
-
-	for rows.Next() {
-		var service catalogpb.Service
-
-		err := rows.Scan(
-			&service.ServiceId,
-			&service.ServiceName,
-			&service.ServiceStatus,
-		)
-		if err != nil {
-			return nil, err
-		}
-
-		services = append(services, &service)
+		return nil, status.Error(codes.Internal, "database error")
 	}
 
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-
-	return &catalogpb.ListServicesResponse{
-		Services: services,
-	}, nil
+	return &catalogpb.CheckServiceResponse{Exists: count > 0}, nil
 }
 
-func (s *catalogServer) GetServiceByID(
-	ctx context.Context,
-	req *catalogpb.GetServiceRequest,
-) (*catalogpb.GetServiceResponse, error) {
-
-	var id int64
-	var name string
-
-	err := s.pool.QueryRow(
-		ctx,
-		"SELECT id, name FROM services WHERE id = $1",
-		req.GetServiceId(),
-	).Scan(&id, &name)
-
+func (s *catalogServer) ListServices(ctx context.Context, _ *catalogpb.ListServicesRequest) (*catalogpb.ListServicesResponse, error) {
+	cursor, err := s.col.Find(ctx, bson.M{}, options.Find().SetSort(bson.D{{Key: "_id", Value: 1}}))
 	if err != nil {
-		return nil, err
+		return nil, status.Error(codes.Internal, "database error")
+	}
+	defer cursor.Close(ctx)
+
+	var rows []entities.Service
+	if err := cursor.All(ctx, &rows); err != nil {
+		return nil, status.Error(codes.Internal, "database error")
+	}
+
+	services := make([]*catalogpb.Service, 0, len(rows))
+	for _, r := range rows {
+		services = append(services, toProto(r))
+	}
+
+	return &catalogpb.ListServicesResponse{Services: services}, nil
+}
+
+func (s *catalogServer) GetServiceByID(ctx context.Context, req *catalogpb.GetServiceRequest) (*catalogpb.GetServiceResponse, error) {
+	oid, err := bson.ObjectIDFromHex(req.GetServiceId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid service_id")
+	}
+
+	var svc entities.Service
+	err = s.col.FindOne(ctx, bson.M{"_id": oid}).Decode(&svc)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return nil, status.Error(codes.NotFound, "service not found")
+	}
+	if err != nil {
+		return nil, status.Error(codes.Internal, "database error")
 	}
 
 	return &catalogpb.GetServiceResponse{
-		Id:   id,
-		Name: name,
+		Id:   svc.ID.Hex(),
+		Name: svc.Name,
 	}, nil
 }
-func (s *catalogServer) GetAvaliableServices(ctx context.Context, req *catalogpb.ListAvaliableServicesRequest) (*catalogpb.ListAvaliableServicesResponse, error) {
-	rows, err := s.pool.Query(ctx, "SELECT id, name, status FROM services WHERE status = 'available'")
+
+func (s *catalogServer) GetAvailableServices(ctx context.Context, _ *catalogpb.ListAvailableServicesRequest) (*catalogpb.ListAvailableServicesResponse, error) {
+	cursor, err := s.col.Find(ctx, bson.M{"status": "available"}, options.Find().SetSort(bson.D{{Key: "_id", Value: 1}}))
 	if err != nil {
-		return nil, err
+		return nil, status.Error(codes.Internal, "database error")
 	}
-	defer rows.Close()
+	defer cursor.Close(ctx)
 
-	var services []*catalogpb.Service
-	for rows.Next() {
-		var item catalogpb.Service
-		if err := rows.Scan(&item.ServiceId, &item.ServiceName, &item.ServiceStatus); err != nil {
-			return nil, err
-		}
-		services = append(services, &item)
+	var rows []entities.Service
+	if err := cursor.All(ctx, &rows); err != nil {
+		return nil, status.Error(codes.Internal, "database error")
 	}
 
-	if err := rows.Err(); err != nil {
-		return nil, err
+	services := make([]*catalogpb.Service, 0, len(rows))
+	for _, r := range rows {
+		services = append(services, toProto(r))
 	}
 
-	return &catalogpb.ListAvaliableServicesResponse{
-		Services: services,
-	}, nil
-}
-
-type serviceResponse struct {
-	ID     int64  `json:"id"`
-	Name   string `json:"name"`
-	Status string `json:"status"`
+	return &catalogpb.ListAvailableServicesResponse{Services: services}, nil
 }
 
 type serviceRequest struct {
@@ -131,41 +116,35 @@ type serviceRequest struct {
 
 func main() {
 	initializer.LoadEnv()
-	pool := initializer.ConnectDB()
-	defer pool.Close()
+	client, db := initializer.ConnectDB()
+	defer client.Disconnect(context.Background())
+
+	serviceCol := db.Collection("services")
+
 	lis, err := net.Listen("tcp", ":50051")
 	if err != nil {
 		log.Fatal(err)
 	}
 	grpcServer := grpc.NewServer()
-	catalogpb.RegisterCatalogServiceServer(grpcServer, &catalogServer{pool: pool})
+	catalogpb.RegisterCatalogServiceServer(grpcServer, &catalogServer{col: serviceCol})
 	go func() {
 		log.Fatal(grpcServer.Serve(lis))
 	}()
+
 	app := fiber.New()
 	app.Use(cors.New())
 
 	app.Get("/services", func(c fiber.Ctx) error {
-		rows, err := pool.Query(c.Context(), "SELECT id, name FROM services ORDER BY id")
+		cursor, err := serviceCol.Find(c.Context(), bson.M{}, options.Find().SetSort(bson.D{{Key: "_id", Value: 1}}))
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 				"error": "database error",
 			})
 		}
-		defer rows.Close()
+		defer cursor.Close(c.Context())
 
-		list := []serviceResponse{}
-		for rows.Next() {
-			var s serviceResponse
-			if err := rows.Scan(&s.ID, &s.Name); err != nil {
-				return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-					"error": "database error",
-				})
-			}
-			list = append(list, s)
-		}
-
-		if err := rows.Err(); err != nil {
+		list := make([]entities.Service, 0)
+		if err := cursor.All(c.Context(), &list); err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 				"error": "database error",
 			})
@@ -173,6 +152,7 @@ func main() {
 
 		return c.JSON(list)
 	})
+
 	app.Post("/services", func(c fiber.Ctx) error {
 		var body serviceRequest
 		if err := c.Bind().Body(&body); err != nil {
@@ -188,27 +168,27 @@ func main() {
 			})
 		}
 
-		status := strings.TrimSpace(body.Status)
-		if status == "" {
+		statusValue := strings.TrimSpace(body.Status)
+		if statusValue == "" {
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-				"error": "staus is required avaliable,unavailable",
+				"error": "status is required: available, unavailable",
 			})
 		}
 
-		var s serviceResponse
-		err := pool.QueryRow(
-			c.Context(),
-			"INSERT INTO services (name,status) VALUES ($1,$2) RETURNING id, name,status",
-			name, status,
-		).Scan(&s.ID, &s.Name, &s.Status)
+		svc := entities.Service{
+			ID:     bson.NewObjectID(),
+			Name:   name,
+			Status: statusValue,
+		}
 
-		if err != nil {
+		if _, err := serviceCol.InsertOne(c.Context(), svc); err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 				"error": "database error",
 			})
 		}
 
-		return c.Status(fiber.StatusCreated).JSON(s)
+		return c.Status(fiber.StatusCreated).JSON(svc)
 	})
+
 	log.Fatal(app.Listen(":8080"))
 }

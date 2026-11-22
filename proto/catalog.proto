@@ -5,43 +5,32 @@ package catalog;
 option go_package = "gomicroservice/proto;catalogpb";
 
 service CatalogService {
-  rpc CheckServiceExists(CheckServiceRequest)
-  returns (CheckServiceResponse);
-
-  rpc ListServices(ListServicesRequest)
-  returns (ListServicesResponse);
-
-  rpc GetServiceByID(GetServiceRequest)
-  returns (GetServiceResponse);
-
-  rpc GetAvaliableServices(ListAvaliableServicesRequest)
-  returns(ListAvaliableServicesResponse);
+  rpc CheckServiceExists(CheckServiceRequest) returns (CheckServiceResponse);
+  rpc ListServices(ListServicesRequest) returns (ListServicesResponse);
+  rpc GetServiceByID(GetServiceRequest) returns (GetServiceResponse);
+  rpc GetAvailableServices(ListAvailableServicesRequest) returns (ListAvailableServicesResponse);
 }
 
-message ListAvaliableServicesResponse {
+message ListAvailableServicesRequest {}
+
+message ListAvailableServicesResponse {
   repeated Service services = 1;
-
 }
 
-message ListAvaliableServicesRequest {}
-
-// Request ว่าง เพราะไม่ต้องส่ง service_id
 message ListServicesRequest {}
 
-// ข้อมูลบริการหนึ่งรายการ
 message Service {
-  int64  service_id     = 1;
+  string service_id     = 1;
   string service_name   = 2;
   string service_status = 3;
 }
 
-// Response เก็บบริการหลายรายการ
 message ListServicesResponse {
   repeated Service services = 1;
 }
 
 message CheckServiceRequest {
-  int64 service_id = 1;
+  string service_id = 1;
 }
 
 message CheckServiceResponse {
@@ -49,10 +38,10 @@ message CheckServiceResponse {
 }
 
 message GetServiceRequest {
-  int64 service_id = 1;
+  string service_id = 1;
 }
 
 message GetServiceResponse {
-  int64  id   = 1;
+  string id   = 1;
   string name = 2;
 }
