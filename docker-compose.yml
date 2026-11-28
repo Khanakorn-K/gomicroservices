@@ -18,5 +18,12 @@ services:
       - "5672:5672"
       - "15672:15672"
 
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8000:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+
 volumes:
   mongo_data:
